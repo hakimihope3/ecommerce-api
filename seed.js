@@ -68,3 +68,17 @@ async function seed() {
 }
 
 seed().catch(console.error);
+
+// Re-run extended seed (coupons) — safe to call on existing DB
+async function seedExtras() {
+  const { initDb, dbRun } = require('./src/database');
+  await initDb();
+  const { v4: uuidv4 } = require('uuid');
+  try {
+    dbRun('INSERT INTO coupons (id, code, discount_type, discount_value, min_order_amount, max_uses) VALUES (?, ?, ?, ?, ?, ?)',
+      [uuidv4(), 'SAVE10', 'percentage', 10, 0, 100]);
+    dbRun('INSERT INTO coupons (id, code, discount_type, discount_value, min_order_amount) VALUES (?, ?, ?, ?, ?)',
+      [uuidv4(), 'FLAT20', 'fixed', 20, 50]);
+    console.log('✅ Coupons: SAVE10 (10% off) | FLAT20 ($20 off orders over $50)');
+  } catch { console.log('ℹ️  Coupons already seeded'); }
+}
